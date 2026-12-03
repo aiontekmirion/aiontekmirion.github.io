@@ -71,6 +71,41 @@ body:has(#stillness:not([hidden])){overflow:hidden}
   background:#1a1310e8;text-align:center;pointer-events:none;font-size:.9rem
 }
 #stillness .note:empty{padding:0;background:transparent}
+#stillness .hot:is(:hover,:focus-visible){
+  outline:none;background:none;border-color:transparent
+}
+#stillness .hot span{
+  display:block;bottom:6px;padding:0;background:none;
+  font-size:.77rem;color:#fff9ea;
+  text-shadow:0 1px 3px #000,0 0 6px #000,0 0 9px #000
+}
+#stillness .hot:focus-visible span{text-decoration:underline;text-underline-offset:.23em}
+@media (hover:none){
+  #stillness .hot:hover:not(:focus-visible) span{opacity:0}
+}
+#stillness .caption .control{
+  position:relative;isolation:isolate;border:0;background:none;
+  text-shadow:0 1px 4px #000
+}
+#stillness .caption .control::before{
+  content:"";position:absolute;z-index:-1;inset:8px 3px;
+  border-radius:999px;background:#100d0b70
+}
+#stillness .caption #expand::before{inset:8px}
+#stillness .caption .control:hover::before{background:#161210aa}
+#stillness .caption .control:focus-visible{outline:none}
+#stillness .caption .control:focus-visible::before{outline:1px solid #ead6a8}
+.lamp-mark{
+  position:absolute;z-index:3;pointer-events:none;display:block;
+  width:1.65%;height:auto;transform:translate(-50%,-50%);
+  fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;
+  color:#762a0f;left:78.65%;top:61.8%;
+  filter:drop-shadow(0 0 1px #ffc364)
+}
+.lamp-mark.wire-only{
+  left:83.05%;top:60.2%;color:#d7fbff;
+  filter:drop-shadow(0 0 1.5px #176d9f)
+}
 #stillness .hot:focus-visible span{display:block}
 #stillness .sill{left:53%;top:74%;width:16%;height:13%}
 .lantern{left:74%;top:54%;width:10%;height:13%}
@@ -85,7 +120,12 @@ body:has(#stillness:not([hidden])){overflow:hidden}
   position:absolute;inset:0;z-index:2;padding:0;border:0;background:transparent;
   clip-path:polygon(8% 52%, 27% 50%, 39% 48%, 48% 47%, 51% 50%, 47% 52%, 57% 53%, 77% 54%, 91% 55%, 88% 62%, 79% 64%, 70% 71%, 78% 74%, 98% 79%, 96% 92%, 84% 90%, 69% 83%, 61% 75%, 46% 73%, 36% 69%, 26% 66%, 17% 67%, 16% 60%);cursor:pointer
 }
-.water-tap:focus-visible{background:#ffe8bf20;outline:0}
+.water-tap:focus-visible{background:none;outline:0}
+.water-tap:focus-visible::after{
+  content:"";position:absolute;left:55%;top:64%;width:18px;height:8px;
+  border:1px solid #fff0cc;border-radius:50%;transform:translate(-50%,-50%);
+  box-shadow:0 0 5px #151c23
+}
 #stillness.is-wireframe .painted-only,#stillness:not(.is-wireframe) .wire-only{
   display:none!important
 }
@@ -113,6 +153,8 @@ body:has(#stillness:not([hidden])){overflow:hidden}
 <button class="water-tap painted-only" type="button" aria-label="Make a ripple in the lake" data-action="ripple"></button>
 <button class="hot seat painted-only" id="sit" type="button" aria-label="Sit on the bench" aria-pressed="false" data-action="sit"><span>The bench</span></button>
 <button class="hot sill painted-only" id="pebble" type="button" aria-label="Turn the pebble over" aria-pressed="false" data-action="pebble"><span>The pebble</span></button>
+<svg class="lamp-mark painted-only" aria-hidden="true" viewBox="0 0 20 10"><path d="M10 5C7.8 1.9 6.4 1.5 4.7 1.5a3.5 3.5 0 0 0 0 7C6.4 8.5 7.8 8 10 5s3.6-3.5 5.3-3.5a3.5 3.5 0 1 1 0 7C13.6 8.5 12.2 8.1 10 5Z"/></svg>
+<svg class="lamp-mark wire-only" aria-hidden="true" viewBox="0 0 20 10"><path d="M10 5C7.8 1.9 6.4 1.5 4.7 1.5a3.5 3.5 0 0 0 0 7C6.4 8.5 7.8 8 10 5s3.6-3.5 5.3-3.5a3.5 3.5 0 1 1 0 7C13.6 8.5 12.2 8.1 10 5Z"/></svg>
 <button class="hot lantern painted-only" id="lantern" type="button" aria-label="Lantern: reveal the mirror to the Room" data-action="wire"><span>The lantern</span></button>
 <img id="honk-sprite" class="painted-only" src="./honk.png" alt="" aria-hidden="true" hidden>
 <button class="hot cave painted-only" id="cave" type="button" aria-label="Look under the rock shelter" aria-pressed="false" data-action="cave"><span>Under the rock</span></button>
@@ -187,6 +229,11 @@ function touchWater(ev){
     rippleTimer=setTimeout(()=>{stopRipples();g.clearRect(0,0,canvas.width,canvas.height);},450);
   }
 }
+const ambientRings=[
+  [.28,.61,2.85,.4,.027],[.41,.62,3.2,2.1,.038],[.59,.67,3.65,.75,.033],
+  [.71,.64,2.55,1.05,.025],[.83,.78,3.32,2.35,.04],[.53,.56,2.3,1.55,.024],
+  [.37,.57,3.1,.25,.022],[.64,.71,4.1,3.3,.046]
+];
 function paint(ms){
   if(!inPool || wireframe || reduce.matches || !g){running=false;return;}
   if(!start)start=ms;
@@ -200,17 +247,18 @@ function paint(ms){
     g.strokeStyle='rgba(225,236,228,'+(0.10+o*0.21)+')';
     g.beginPath();g.moveTo(x*w,y*h);g.lineTo(x*w-w*(0.002+o*0.003),y*h+h*(0.008+0.012*o));g.stroke();
   }
-  for(let i=0;i<5;i++){
-    const age=(t*0.83+i*0.29)%1.8;
+  for(const [x,y,cycle,offset,size] of ambientRings){
+    const age=((t+offset)%cycle)/1.45;
     if(age>1)continue;
-    g.strokeStyle='rgba(241,224,187,'+(0.28*(1-age))+')';
-    g.beginPath();g.ellipse(w*(0.38+i*0.09),h*(0.57+i*0.035),w*(0.004+age*0.020),h*(0.002+age*0.007),0,0,Math.PI*2);g.stroke();
+    const reach=size*(.14+.86*age);
+    g.strokeStyle='rgba(242,226,192,'+(.38*(1-age))+')';
+    g.beginPath();g.ellipse(w*x,h*y,w*reach,h*reach*.33,0,0,Math.PI*2);g.stroke();
   }
-  const big=t%11-4;
-  if(big>=0&&big<1.9){
-    const a=big/1.9;
-    g.strokeStyle='rgba(251,216,159,'+(0.50*(1-a))+')';
-    g.beginPath();g.ellipse(w*.52,h*.66,w*(.008+a*.09),h*(.004+a*.028),0,0,Math.PI*2);g.stroke();
+  const big=t%5.8-1.4;
+  if(big>=0&&big<1.95){
+    const a=big/1.95;
+    g.strokeStyle='rgba(251,216,159,'+(.46*(1-a))+')';
+    g.beginPath();g.ellipse(w*.52,h*.66,w*(.008+a*.075),h*(.004+a*.026),0,0,Math.PI*2);g.stroke();
   }
   drawRipples(ms,w,h);
   frame=requestAnimationFrame(paint);
