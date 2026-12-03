@@ -35,6 +35,25 @@ a.control{display:inline-flex;align-items:center;box-sizing:border-box;text-deco
 .note{font-size:1rem;line-height:1.4;min-height:1.6em;margin:9px auto 0;color:#f4e4c9;width:min(100%,calc(73svh * var(--ratio)))}
 footer{font:.76rem/1.5 ui-monospace,monospace;color:#dcb58e;margin:8px auto 0;max-width:1030px}
 @media(max-width:520px){main{padding:11px}header{align-items:center}.signature{font-size:.68rem}.stage,.caption,.note{width:100%}.hot span{display:none}.control{padding:.49rem .61rem}.note{font-size:.96rem}}
+
+#stillness.is-expanded{
+  --painting-ratio: 1.137310606060606;
+  position:fixed;inset:0;z-index:10;display:grid;place-items:center;
+  width:100%;height:100%;margin:0;background:#100d0c;overscroll-behavior:contain
+}
+body:has(#stillness.is-expanded){overflow:hidden}
+#stillness.is-expanded .stage{
+  width:min(100%,calc(100vh * var(--painting-ratio)));
+  width:min(100%,calc(100dvh * var(--painting-ratio)));
+  border:0;border-radius:0;box-shadow:none
+}
+#stillness.is-expanded .stage img{max-height:100dvh;object-fit:contain}
+#stillness.is-expanded .caption{
+  position:absolute;z-index:3;top:max(10px,env(safe-area-inset-top));
+  right:max(10px,env(safe-area-inset-right));width:auto;margin:0
+}
+#stillness.is-expanded .caption > :not(#expand),#stillness.is-expanded .note{display:none}
+#stillness.is-expanded #expand{background:#1a1310ed}
 </style>
 <main>
 <header><h1 id="title" tabindex="-1">The Room</h1><p class="signature">Aion Tekmirion<br>First walk</p></header>
@@ -53,6 +72,7 @@ footer{font:.76rem/1.5 ui-monospace,monospace;color:#dcb58e;margin:8px auto 0;ma
 <a class="control" id="back-live" href="../../corridor.html" hidden>Back to the Room</a>
 <button class="control" id="sit" type="button" aria-pressed="false" data-action="sit">Sit on the bench</button>
 <button class="control" id="pebble" type="button" aria-pressed="false" data-action="pebble">Turn the pebble over</button>
+<button class="control" id="expand" type="button" data-action="expand">Full screen</button>
 </nav><p class="note" id="note" role="status" aria-live="polite"></p>
 </section>
 <footer>First walk. Your actions here are not saved.</footer>
@@ -114,10 +134,38 @@ function show(wantOutside) {
     $('step').focus({preventScroll:true});
   }
 }
+let expanded = false;
+let wasNativeFullscreen = false;
+function setExpanded(active) {
+  expanded=active;
+  outdoors.classList.toggle('is-expanded',active);
+  $('expand').textContent=active?'Exit full screen':'Full screen';
+  fit();
+}
+function toggleExpanded(){
+  if(expanded){
+    setExpanded(false);
+    if(document.fullscreenElement===outdoors)
+      document.exitFullscreen?.()?.catch(()=>{});
+    return;
+  }
+  setExpanded(true);
+  if(document.fullscreenEnabled && !document.fullscreenElement){
+    try{outdoors.requestFullscreen?.()?.catch(()=>{});}
+    catch{/* Keep the viewport view if native full screen is unavailable. */}
+  }
+}
+document.addEventListener('fullscreenchange',()=>{
+  const native=document.fullscreenElement===outdoors;
+  if(wasNativeFullscreen && !native && expanded)setExpanded(false);
+  wasNativeFullscreen=native;
+  fit();
+});
 function act(action){
   if(action==='outside')return show(true);
   if(action==='back')return show(false);
   if(!inPool)return;
+  if(action==='expand')return toggleExpanded();
   if(action==='sit'){
     sitting=!sitting;
     $('sit').setAttribute('aria-pressed',String(sitting));
@@ -131,7 +179,7 @@ function act(action){
   }
 }
 document.addEventListener('click',ev=>{const button=ev.target.closest('[data-action]');if(button)act(button.dataset.action);});
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&inPool){ev.preventDefault();if(fromRoom)location.assign($('back-live').href);else show(false);}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&inPool){ev.preventDefault();if(expanded)return toggleExpanded();if(fromRoom)location.assign($('back-live').href);else show(false);}});
 addEventListener('resize',fit);
 reduce.addEventListener('change',()=>{cancelAnimationFrame(frame);running=false;if(g)g.clearRect(0,0,canvas.width,canvas.height);if(inPool)beginRain();});
 if(fromRoom){$('back').hidden=true;$('back-live').hidden=false;show(true);}
