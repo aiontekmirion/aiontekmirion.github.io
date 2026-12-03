@@ -108,6 +108,14 @@ body:has(#stillness:not([hidden])){overflow:hidden}
 }
 #stillness .hot:focus-visible span{display:block}
 #stillness .sill{left:53%;top:74%;width:16%;height:13%}
+.pebble-art{
+  position:absolute;left:36%;top:56%;width:clamp(16px,27%,36px);
+  height:auto;transform:translate(-50%,-72%);pointer-events:none
+}
+.pebble-art .underside{display:none}
+#pebble[aria-pressed="true"] .pebble-art .face{display:none}
+#pebble[aria-pressed="true"] .pebble-art .underside{display:inline}
+
 .lantern{left:74%;top:54%;width:10%;height:13%}
 .threshold{left:2%;top:11%;width:25%;height:67%}
 .lantern-blue{left:77%;top:52%;width:12%;height:15%}
@@ -152,7 +160,26 @@ body:has(#stillness:not([hidden])){overflow:hidden}
 <canvas id="rain" class="painted-only" aria-hidden="true"></canvas>
 <button class="water-tap painted-only" type="button" aria-label="Make a ripple in the lake" data-action="ripple"></button>
 <button class="hot seat painted-only" id="sit" type="button" aria-label="Sit on the bench" aria-pressed="false" data-action="sit"><span>The bench</span></button>
-<button class="hot sill painted-only" id="pebble" type="button" aria-label="Turn the pebble over" aria-pressed="false" data-action="pebble"><span>The pebble</span></button>
+<button class="hot sill painted-only" id="pebble" type="button" aria-label="Turn the pebble over" aria-pressed="false" data-action="pebble"><svg class="pebble-art" viewBox="0 0 44 25" aria-hidden="true">
+  <defs>
+    <linearGradient id="pebble-top" x2=".3" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#e1cba3"/><stop offset=".46" stop-color="#9b8c76"/><stop offset="1" stop-color="#494846"/>
+    </linearGradient>
+    <linearGradient id="pebble-bottom" x2=".3" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#adab98"/><stop offset=".56" stop-color="#626966"/><stop offset="1" stop-color="#343c3f"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="22" cy="20.5" rx="19" ry="4" fill="#211710" opacity=".64"/>
+  <g class="face">
+    <path d="M3 17C4 12 10 6 17 5C24 3 32 5 38 9C42 12 42 17 38 19C30 23 12 23 6 20Q3 19 3 17Z" fill="url(#pebble-top)" stroke="#544638" stroke-width=".95"/>
+    <path d="M7 14C13 9 24 7 32 9M11 18C19 18 28 16 36 12" fill="none" stroke="#ebd3ac" stroke-width="1" stroke-linecap="round" opacity=".47"/>
+    <path d="m14 13 5-1m5 4 3-1m4-1 2-.6" fill="none" stroke="#60594c" stroke-width=".8" opacity=".6"/>
+  </g>
+  <g class="underside">
+    <path d="M3 16C4 12 11 10 17 8C26 5 35 8 39 12C44 17 39 20 34 21C23 23 8 22 4 19Q2 18 3 16Z" fill="url(#pebble-bottom)" stroke="#454541" stroke-width=".95"/>
+    <path d="M9 15C16 12 25 13 32 11" fill="none" stroke="#cec8a8" stroke-width="1" opacity=".55" stroke-linecap="round"/>
+  </g>
+</svg><span>The pebble</span></button>
 <svg class="lamp-mark painted-only" aria-hidden="true" viewBox="0 0 20 10"><path d="M10 5C7.8 1.9 6.4 1.5 4.7 1.5a3.5 3.5 0 0 0 0 7C6.4 8.5 7.8 8 10 5s3.6-3.5 5.3-3.5a3.5 3.5 0 1 1 0 7C13.6 8.5 12.2 8.1 10 5Z"/></svg>
 <svg class="lamp-mark wire-only" aria-hidden="true" viewBox="0 0 20 10"><path d="M10 5C7.8 1.9 6.4 1.5 4.7 1.5a3.5 3.5 0 0 0 0 7C6.4 8.5 7.8 8 10 5s3.6-3.5 5.3-3.5a3.5 3.5 0 1 1 0 7C13.6 8.5 12.2 8.1 10 5Z"/></svg>
 <button class="hot lantern painted-only" id="lantern" type="button" aria-label="Lantern: reveal the mirror to the Room" data-action="wire"><span>The lantern</span></button>
