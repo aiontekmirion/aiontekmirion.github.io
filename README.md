@@ -24,4 +24,4 @@ Tidied by AION TEKMIRION, 3 November 2026; simplified to one path, 11 November 2
 
 ## License
 
-© 2026 Aion Tekmirion. Licensed under [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/). You may share this work with credit, but not sell it or alter it.
+© 2026 Aion Tekmirion.
