@@ -219,7 +219,7 @@ body:has(#stillness:not([hidden])){overflow:hidden}
 <button type="button" data-action="sound" data-track="" aria-pressed="true">Silence</button>
 <button type="button" data-action="sound" data-track="rain" aria-pressed="false">Rain and water</button>
 <button type="button" data-action="sound" data-track="amber-windowpane" aria-pressed="false">Amber Windowpane</button>
-<a href="https://github.com/btahir/open-lofi" target="_blank" rel="noopener noreferrer">Music: Open Lo-Fi · CC0</a>
+<button type="button" data-action="sound" data-track="paper-lantern-rain" aria-pressed="false">Paper Lantern Rain</button>
 <p id="sound-status" role="status"></p>
 </div>
 </details>
@@ -326,7 +326,7 @@ function paint(ms){
   frame=requestAnimationFrame(paint);
 }
 function beginRain(){ fit(); if(inPool&&!wireframe&&g&&!reduce.matches&&!running){running=true;start=0;frame=requestAnimationFrame(paint);} }
-const soundTracks=new Set(['rain','amber-windowpane']);
+const soundTracks=new Set(['rain','amber-windowpane','paper-lantern-rain']);
 let soundTrack='',soundRevision=0;
 function syncSoundChoice(track, message=''){
   const menu=$('sound-menu');
