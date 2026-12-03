@@ -329,7 +329,7 @@ function act(action,ev){
     outdoors.classList.toggle('is-seated',sitting);
     $('sit').setAttribute('aria-pressed',String(sitting));
     $('sit').setAttribute('aria-label',sitting?'Stand up':'Sit on the bench');
-    $('note').textContent=sitting?'Under the beams, the rain falls just beyond your shoes.':'';
+    $('note').textContent=sitting?'The rain falls.':'';
   } else if(action==='pebble'){
     pebble=!pebble;
     $('pebble').setAttribute('aria-pressed',String(pebble));
