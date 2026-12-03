@@ -29,6 +29,7 @@ figure{margin:0}
 canvas{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;z-index:1}
 .caption{width:min(100%,calc(73svh * var(--ratio)));margin:12px auto 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .control{border:1px solid #a07950;background:#2e2017;color:#fff1d5;padding:.56rem .85rem;font:inherit;min-height:44px;border-radius:3px;cursor:pointer}
+a.control{display:inline-flex;align-items:center;box-sizing:border-box;text-decoration:none}
 .control:hover,.control:focus-visible{outline:2px solid #ffe5b4;outline-offset:2px}
 .control[aria-pressed="true"]{background:#6b4e33}
 .note{font-size:1rem;line-height:1.4;min-height:1.6em;margin:9px auto 0;color:#f4e4c9;width:min(100%,calc(73svh * var(--ratio)))}
@@ -49,15 +50,17 @@ footer{font:.76rem/1.5 ui-monospace,monospace;color:#dcb58e;margin:8px auto 0;ma
 <button class="hot sill" type="button" tabindex="-1" aria-label="Turn the pebble over" data-action="pebble"><span>The pebble</span></button></figure>
 <nav class="caption" aria-label="Stillness actions">
 <button class="control" id="back" type="button" data-action="back">Back to the Room</button>
+<a class="control" id="back-live" href="../../corridor.html" hidden>Back to the Room</a>
 <button class="control" id="sit" type="button" aria-pressed="false" data-action="sit">Sit on the bench</button>
 <button class="control" id="pebble" type="button" aria-pressed="false" data-action="pebble">Turn the pebble over</button>
 </nav><p class="note" id="note" role="status" aria-live="polite"></p>
 </section>
-<footer>Private browser prototype. Offline. Nothing is saved.</footer>
+<footer>First walk. Your actions here are not saved.</footer>
 </main>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
+const fromRoom = typeof location !== 'undefined' && location.hash === '#from-room';
 const indoors = $('room'), outdoors = $('stillness'), title = $('title');
 const canvas = $('rain'), g = canvas.getContext('2d');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -128,8 +131,9 @@ function act(action){
   }
 }
 document.addEventListener('click',ev=>{const button=ev.target.closest('[data-action]');if(button)act(button.dataset.action);});
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&inPool){ev.preventDefault();show(false);}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&inPool){ev.preventDefault();if(fromRoom)location.assign($('back-live').href);else show(false);}});
 addEventListener('resize',fit);
 reduce.addEventListener('change',()=>{cancelAnimationFrame(frame);running=false;if(g)g.clearRect(0,0,canvas.width,canvas.height);if(inPool)beginRain();});
+if(fromRoom){$('back').hidden=true;$('back-live').hidden=false;show(true);}
 </script>
 </html>
