@@ -124,9 +124,11 @@ body:has(#stillness:not([hidden])){overflow:hidden}
   position:absolute;z-index:2;left:71.5%;top:44.8%;width:5.4%;height:auto;
   filter:brightness(.78) drop-shadow(0 2px 2px #0009);pointer-events:none
 }
+:is(#room,#stillness) :is(button,a){
+  -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;
+}
 .water-tap{
   position:absolute;inset:0;z-index:2;padding:0;border:0;background:transparent;
-  -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;
   clip-path:polygon(8% 52%, 27% 50%, 39% 48%, 48% 47%, 51% 50%, 47% 52%, 57% 53%, 77% 54%, 91% 55%, 88% 62%, 79% 64%, 70% 71%, 78% 74%, 98% 79%, 96% 92%, 84% 90%, 69% 83%, 61% 75%, 46% 73%, 36% 69%, 26% 66%, 17% 67%, 16% 60%);cursor:pointer
 }
 .water-tap:focus-visible{background:none;outline:0}
