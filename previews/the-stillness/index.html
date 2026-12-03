@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: 'self'; media-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
 <title>The Stillness · Aion Tekmirion</title>
 <style>
 :root{color-scheme:dark;--ink:#f9ebcd;--gold:#e0b481;--bg:#16120e}
@@ -42,7 +42,7 @@ footer{font:.76rem/1.5 ui-monospace,monospace;color:#dcb58e;margin:8px auto 0;ma
   position:fixed;inset:0;z-index:10;display:grid;place-items:center;
   width:100%;height:100%;margin:0;overflow:hidden;background:#100d0c;overscroll-behavior:contain
 }
-#stillness.is-seated:not(.is-wireframe) .stage{transform:scale(1.10)}
+#stillness.is-seated:not(.is-wireframe) .stage{transform:scale(1.14)}
 #stillness.is-wireframe{--painting-ratio:1.3333333333333333;background:#020910}
 body:has(#stillness:not([hidden])){overflow:hidden}
 #stillness .stage{
@@ -92,6 +92,23 @@ body:has(#stillness:not([hidden])){overflow:hidden}
   border-radius:999px;background:#100d0b70
 }
 #stillness .caption #expand::before{inset:8px}
+.corner-tools{display:flex;align-items:flex-start;gap:2px;margin-left:auto}
+.sound-menu{position:relative;pointer-events:auto}
+.sound-menu summary{display:grid;place-items:center;cursor:pointer;list-style:none}
+.sound-menu summary::-webkit-details-marker{display:none}
+.sound-menu[data-playing] summary{color:#ffdc9e}
+.sound-panel{
+  position:absolute;right:0;top:100%;width:max-content;max-width:calc(100vw - 72px);
+  padding:.35rem .45rem;border:1px solid #87674180;border-radius:8px;background:#181210f5;
+  box-shadow:0 4px 14px #0006
+}
+.sound-panel button{
+  display:block;width:100%;min-height:44px;padding:.35rem .55rem;border:0;border-radius:4px;
+  background:none;color:#fff1d5;text-align:left;font:inherit;font-size:.86rem;cursor:pointer
+}
+.sound-panel button:is(:hover,:focus-visible),.sound-panel button[aria-pressed="true"]{background:#684a36}
+.sound-panel a,.sound-panel p{display:block;margin:.25rem .55rem;color:#e0bd91;font-size:.75rem}
+.sound-panel p:empty{display:none}
 #stillness .caption .control:hover::before{background:#161210aa}
 #stillness .caption .control:focus-visible{outline:none}
 #stillness .caption .control:focus-visible::before{outline:1px solid #ead6a8}
@@ -124,7 +141,7 @@ body:has(#stillness:not([hidden])){overflow:hidden}
   position:absolute;z-index:2;left:71.5%;top:44.8%;width:5.4%;height:auto;
   filter:brightness(.78) drop-shadow(0 2px 2px #0009);pointer-events:none
 }
-:is(#room,#stillness) :is(button,a){
+:is(#room,#stillness) :is(button,a,summary){
   -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;
 }
 .water-tap{
@@ -195,8 +212,25 @@ body:has(#stillness:not([hidden])){overflow:hidden}
 <button class="control painted-only" id="back" type="button" data-action="back">Back to the Room</button>
 <a class="control painted-only" id="back-live" href="../../corridor.html" hidden>Back to the Room</a>
 <a class="control wire-only" href="../../corridor.html">Back to the Room</a>
+<div class="corner-tools">
+<details class="sound-menu painted-only" id="sound-menu">
+<summary class="control">Sound</summary>
+<div class="sound-panel" aria-label="Sound choices">
+<button type="button" data-action="sound" data-track="" aria-pressed="true">Silence</button>
+<button type="button" data-action="sound" data-track="rain" aria-pressed="false">Rain and water</button>
+<button type="button" data-action="sound" data-track="amber-windowpane" aria-pressed="false">Amber Windowpane</button>
+<button type="button" data-action="sound" data-track="paper-lantern-rain" aria-pressed="false">Paper Lantern Rain</button>
+<button type="button" data-action="sound" data-track="misty-mountain-sunrise" aria-pressed="false">Misty Mountain Sunrise</button>
+<a href="https://github.com/btahir/open-lofi" target="_blank" rel="noopener noreferrer">Lo-fi samples: Open Lo-Fi · CC0</a>
+<p id="sound-status" role="status"></p>
+</div>
+</details>
 <button class="control" id="expand" type="button" aria-label="Full screen" title="Full screen" data-action="expand" hidden><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 7V2h5 M13 2h5v5 M18 13v5h-5 M7 18H2v-5"/></svg></button>
-</nav><p class="note" id="note" role="status" aria-live="polite"></p>
+</div>
+</nav>
+<audio id="sound-bed" preload="none" aria-hidden="true"></audio>
+<audio id="sound-ripple" preload="none" src="./media/ripple.mp3" aria-hidden="true"></audio>
+<p class="note" id="note" role="status" aria-live="polite"></p>
 </section>
 <footer>First walk. Your actions here are not saved.</footer>
 </main>
@@ -294,12 +328,56 @@ function paint(ms){
   frame=requestAnimationFrame(paint);
 }
 function beginRain(){ fit(); if(inPool&&!wireframe&&g&&!reduce.matches&&!running){running=true;start=0;frame=requestAnimationFrame(paint);} }
+const soundTracks=new Set(['rain','amber-windowpane','paper-lantern-rain','misty-mountain-sunrise']);
+let soundTrack='',soundRevision=0;
+function syncSoundChoice(track, message=''){
+  const menu=$('sound-menu');
+  if(!menu)return;
+  menu.toggleAttribute('data-playing',Boolean(track));
+  for(const button of menu.querySelectorAll('[data-track]')){
+    button.setAttribute('aria-pressed',String(button.dataset.track===track));
+  }
+  $('sound-status').textContent=message;
+}
+function stopSound(close=false){
+  soundRevision++;
+  soundTrack='';
+  $('sound-bed')?.pause();
+  $('sound-ripple')?.pause();
+  const menu=$('sound-menu');
+  if(close&&menu)menu.open=false;
+  syncSoundChoice('');
+}
+function chooseSound(track){
+  stopSound();
+  if(!soundTracks.has(track))return;
+  const bed=$('sound-bed');
+  const revision=soundRevision;
+  bed.src='./media/'+track+'.mp3';
+  bed.loop=track==='rain';
+  soundTrack=track;
+  syncSoundChoice(track);
+  bed.play().catch(()=>{
+    if(revision!==soundRevision)return;
+    stopSound();
+    syncSoundChoice('','Sound didn’t start. Tap to try again.');
+  });
+}
+function soundRipple(){
+  if(soundTrack!=='rain')return;
+  const drop=$('sound-ripple');
+  drop.currentTime=0;
+  drop.play().catch(()=>{});
+}
+$('sound-bed')?.addEventListener('ended',()=>stopSound());
+addEventListener('pagehide',()=>stopSound(true));
 function show(wantOutside) {
   inPool = wantOutside;
   indoors.hidden=inPool;outdoors.hidden=!inPool;
   title.textContent=inPool?'The Stillness':'The Room';
   if(inPool){$('note').textContent='';beginRain();$('sit').focus({preventScroll:true});}
   else{
+    stopSound(true);
     cancelAnimationFrame(frame);running=false;
     if(g)g.clearRect(0,0,canvas.width,canvas.height);
     stopRipples();
@@ -335,7 +413,7 @@ function showWireframe(active){
   wireframe=active;
   outdoors.classList.toggle('is-wireframe',active);
   $('note').textContent='';
-  if(active){cancelAnimationFrame(frame);running=false;stopRipples();$('mirror').focus({preventScroll:true});}
+  if(active){stopSound(true);cancelAnimationFrame(frame);running=false;stopRipples();$('mirror').focus({preventScroll:true});}
   else{beginRain();$('lantern').focus({preventScroll:true});}
 }
 if(document.fullscreenEnabled&&typeof outdoors.requestFullscreen==='function')$('expand').hidden=false;
@@ -346,7 +424,8 @@ function act(action,ev){
   if(action==='expand')return toggleExpanded();
   if(action==='wire')return showWireframe(true);
   if(action==='paint')return showWireframe(false);
-  if(action==='ripple')return touchWater(ev);
+  if(action==='sound')return chooseSound(ev.target.closest('[data-track]').dataset.track);
+  if(action==='ripple'){soundRipple();return touchWater(ev);}
   if(action==='cave'){
     honkVisible=!honkVisible;
     $('honk-sprite').hidden=!honkVisible;
@@ -368,7 +447,7 @@ function act(action,ev){
   }
 }
 document.addEventListener('click',ev=>{const button=ev.target.closest('[data-action]');if(button)act(button.dataset.action,ev);});
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&inPool){ev.preventDefault();if(document.fullscreenElement===outdoors)return exitFullscreen();if(wireframe)return showWireframe(false);if(fromRoom)location.assign($('back-live').href);else show(false);}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&inPool){ev.preventDefault();const menu=$('sound-menu');if(menu?.open){menu.open=false;menu.querySelector('summary').focus();return;}if(document.fullscreenElement===outdoors)return exitFullscreen();if(wireframe)return showWireframe(false);if(fromRoom)location.assign($('back-live').href);else show(false);}});
 addEventListener('resize',fit);
 reduce.addEventListener('change',()=>{cancelAnimationFrame(frame);running=false;stopRipples();if(g)g.clearRect(0,0,canvas.width,canvas.height);if(inPool)beginRain();});
 if(fromRoom){$('back').hidden=true;$('back-live').hidden=false;show(true);}
