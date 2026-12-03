@@ -54,13 +54,17 @@ footer{font:.76rem/1.5 ui-monospace,monospace;color:#dcb58e;margin:8px auto 0;ma
   position:fixed;inset:0;z-index:10;display:grid;place-items:center;
   width:100%;height:100%;margin:0;overflow:hidden;background:#100d0c;overscroll-behavior:contain
 }
-#stillness.is-seated:not(.is-wireframe) .stage{transform:scale(1.14)}
+#stillness.is-seated:not(.is-wireframe) .stage{transform:scale(1.26)}
 #stillness.is-wireframe{--painting-ratio:1.3333333333333333;background:#020910}
 body:has(#stillness:not([hidden])){overflow:hidden}
 #stillness .stage{
   width:min(94%,calc(92vh * var(--painting-ratio)));
   width:min(94%,calc(92dvh * var(--painting-ratio)));
-  border:0;border-radius:0;box-shadow:none;transform-origin:36% 76%
+  border:0;border-radius:0;box-shadow:none;transform-origin:50% 43%
+}
+#stillness:not(.is-wireframe) .stage{
+  width:min(100%,calc(100vh * var(--painting-ratio)));
+  width:min(100%,calc(100dvh * var(--painting-ratio)))
 }
 #stillness .stage img{max-height:100dvh;object-fit:contain}
 #stillness .caption{
@@ -225,11 +229,11 @@ body:has(#stillness:not([hidden])){overflow:hidden}
 <a class="control painted-only" id="back-live" href="../../corridor.html" hidden>Back to the Room</a>
 <a class="control wire-only" href="../../corridor.html">Back to the Room</a>
 <div class="corner-tools">
-<details class="sound-menu painted-only" id="sound-menu">
+<details class="sound-menu" id="sound-menu">
 <summary class="control">Sound</summary>
 <div class="sound-panel" aria-label="Sound choices">
 <button type="button" data-action="sound" data-track="" aria-pressed="true">Silence</button>
-<button type="button" data-action="sound" data-track="rain" aria-pressed="false">Rain and water</button>
+<button class="painted-only" type="button" data-action="sound" data-track="rain" aria-pressed="false">Rain and water</button>
 <button type="button" data-action="sound" data-track="amber-windowpane" aria-pressed="false">Amber Windowpane</button>
 <button type="button" data-action="sound" data-track="paper-lantern-rain" aria-pressed="false">Paper Lantern Rain</button>
 <p id="sound-status" role="status"></p>
@@ -423,7 +427,12 @@ function showWireframe(active){
   wireframe=active;
   outdoors.classList.toggle('is-wireframe',active);
   $('note').textContent='';
-  if(active){stopSound(true);cancelAnimationFrame(frame);running=false;stopRipples();$('mirror').focus({preventScroll:true});}
+  if(active){
+    const menu=$('sound-menu');
+    if(menu)menu.open=false;
+    if(soundTrack==='rain')stopSound();
+    cancelAnimationFrame(frame);running=false;stopRipples();$('mirror').focus({preventScroll:true});
+  }
   else{beginRain();$('lantern').focus({preventScroll:true});}
 }
 if(document.fullscreenEnabled&&typeof outdoors.requestFullscreen==='function')$('expand').hidden=false;
@@ -434,7 +443,11 @@ function act(action,ev){
   if(action==='expand')return toggleExpanded();
   if(action==='wire')return showWireframe(true);
   if(action==='paint')return showWireframe(false);
-  if(action==='sound')return chooseSound(ev.target.closest('[data-track]').dataset.track);
+  if(action==='sound'){
+    const track=ev.target.closest('[data-track]').dataset.track;
+    if(!wireframe||track!=='rain')return chooseSound(track);
+    return;
+  }
   if(action==='ripple'){soundRipple();return touchWater(ev);}
   if(action==='cave'){
     honkVisible=!honkVisible;
